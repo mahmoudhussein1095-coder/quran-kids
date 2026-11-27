@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ترديد القرآن">
+<meta name="theme-color" content="#5bc8ff">
+<title>ترديد القرآن مع المنشاوي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful and gentle, a toy box for a child, simple enough for a parent at a glance
+   IDEA: a mushaf page in an ornamental frame floating over sky and sea, like a kids' Quran game
+   PICTURE: the framed page with the current ayah lit in turquoise
+   COLOUR and TYPE: sky blue ground, candy pink / sun yellow / grape purple / lime green buttons; Baloo Bhaijaan 2 + Amiri Quran
+   LAYOUT: full-screen app: top bar, framed page, big candy controls at the bottom; pop-up sheets for choices */
+:root{color-scheme:light;--ink:#2b1a4a;--pink:#ff4fa3;--pink2:#c2186d;--yel:#ffd23f;--yel2:#e09a00;--pur:#a259ff;--pur2:#6a1fd1;
+--grn:#7ed321;--grn2:#4c9a0e;--blu:#29b6f6;--blu2:#0277bd;--org:#ffa726;--org2:#d46b00;--teal:#3ff5df}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font:18px/1.4 "Baloo Bhaijaan 2",system-ui,sans-serif;color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;
+background:radial-gradient(120% 40% at 50% 100%,#1565c0 0 40%,transparent 41%),radial-gradient(140% 30% at 30% 92%,#1e88e5 0 45%,transparent 46%),linear-gradient(#7fd6ff,#bfeaff 55%,#4fb3f0);
+display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+svg{width:1em;height:1em;fill:currentColor}
+/* candy look */
+.candy{position:relative;border-radius:20px;color:#fff;font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.18);
+background:linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),inset 0 4px 0 rgba(255,255,255,.45),0 5px 0 var(--c3),0 9px 16px rgba(30,20,80,.25);transition:transform .08s}
+.candy::after{content:"";position:absolute;top:6px;inset-inline-start:12%;width:22%;height:22%;max-height:12px;border-radius:50%;background:rgba(255,255,255,.7)}
+.candy:active{transform:translateY(4px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),inset 0 4px 0 rgba(255,255,255,.45),0 1px 0 var(--c3)}
+.pink{--c1:#ff8cc6;--c2:var(--pink);--c3:var(--pink2)}.yel{--c1:#ffe680;--c2:var(--yel);--c3:var(--yel2);color:#7a4a00}
+.pur{--c1:#c99bff;--c2:var(--pur);--c3:var(--pur2)}.grn{--c1:#b4f25c;--c2:var(--grn);--c3:var(--grn2)}
+.blu{--c1:#81d4fa;--c2:var(--blu);--c3:var(--blu2)}.org{--c1:#ffcc80;--c2:var(--org);--c3:var(--org2)}
+/* top */
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}
+.top .candy{min-height:46px;padding:4px 14px;font-size:17px;display:flex;align-items:center;gap:6px}
+.brand{background:#dff5cf;border:3px solid #5aa94f;border-radius:22px;padding:2px 14px;text-align:center;line-height:1.1;color:#2e6b2a;font-weight:800;font-size:18px}
+.brand small{display:block;font-size:13px;color:#4f8a49}
+/* page */
+.stage{padding:6px 10px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;max-width:820px;width:100%;margin:0 auto}
+.frame{border-radius:20px;padding:13px;box-shadow:0 10px 26px rgba(10,40,90,.35);
+background:radial-gradient(circle,#ff9ccc 0 4px,#fff0 5px) 0 0/26px 26px,radial-gradient(circle,#fff 0 2px,#fff0 3px) 13px 13px/26px 26px,linear-gradient(135deg,#66c05e,#3c9a44)}
+.page{height:100%;background:#fffef8;border:2px solid #2f7d36;outline:4px solid #e8f6dd;outline-offset:-8px;border-radius:8px;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.cart{margin:12px 12px 4px;background:linear-gradient(#e4f7d6,#cdeebc);border:2px solid #6db662;border-radius:40px;text-align:center;font:30px/1.5 "Amiri Quran",serif;color:#245b22;padding:2px 10px}
+.text{overflow-y:auto;padding:6px 16px 18px;font:27px/2.25 "Amiri Quran",serif;text-align:justify;text-align-last:center;color:#1b1b1b;-webkit-user-select:none}
+.text .bsm{display:block;text-align:center;margin-bottom:2px}
+.ay{border-radius:14px;padding:2px 3px;transition:background .25s;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ay.on,.bsm.on{background:var(--teal)}
+.num{font-size:.8em;color:#2f7d36;white-space:nowrap}
+.hint{font:600 18px "Baloo Bhaijaan 2",sans-serif;text-align:center;color:#6b5a8a;padding:24px 10px}
+.info{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.85);border-radius:18px;padding:6px 14px;font-weight:800;font-size:17px}
+.dots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.dots i{width:11px;height:11px;border-radius:50%;background:#d9cdee}.dots i.d{background:var(--grn)}.dots i.n{background:var(--pink)}
+/* controls */
+.ctl{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,22px);padding:10px 10px calc(14px + env(safe-area-inset-bottom))}
+.ctl .side{width:60px;height:60px;border-radius:20px;display:grid;place-items:center;font-size:26px}
+.ctl .side b{position:absolute;bottom:-8px;inset-inline-end:-8px;background:#fff;color:var(--pur2);border-radius:12px;font-size:15px;min-width:28px;padding:0 5px;text-shadow:none;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.ctl .arr{width:64px;height:64px;border-radius:22px;font-size:30px;display:grid;place-items:center}
+#play{width:92px;height:92px;border-radius:50%;font-size:40px;display:grid;place-items:center}
+#play.load svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(40,10,80,.55)}
+.sheet.open{display:flex}
+.panel{position:relative;width:min(560px,100%);max-height:calc(100dvh - 60px);margin-top:26px;background:linear-gradient(#8a2be2,#6a11cb);border:5px solid #b46cff;border-radius:30px;
+box-shadow:0 0 0 4px #5ad0ff,0 20px 40px rgba(0,0,0,.4);color:#fff;display:flex;flex-direction:column;padding:38px 16px 18px}
+.title{position:absolute;top:-30px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 30px;font-size:24px;border-radius:30px}
+.x{position:absolute;top:-18px;inset-inline-end:-10px;width:48px;height:48px;border-radius:50%;font-size:24px;display:grid;place-items:center}
+.body{overflow-y:auto;padding:4px 2px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.tabs button{min-height:46px;border-radius:16px;background:rgba(255,255,255,.15);font-weight:800;font-size:18px}
+.tabs button.on{background:#fff;color:var(--pur2)}
+.search{width:100%;min-height:48px;border-radius:16px;border:0;padding:0 16px;font:700 17px "Baloo Bhaijaan 2",sans-serif;margin-bottom:10px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 10px;padding:4px 4px 10px}
+.tile{min-height:78px;border-radius:18px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.tile small{font-size:13px;opacity:.9;font-weight:700}.tile span{font-size:18px}
+.back{color:#fff;font-weight:800;min-height:40px;margin-bottom:6px}
+.lab{font-weight:800;font-size:18px;margin:10px 2px 6px}
+.chosen{background:rgba(255,255,255,.14);border-radius:16px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px}
+.chosen button{background:#fff;color:var(--pur2);border-radius:12px;padding:2px 12px;font-size:15px;min-height:36px}
+.range{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(0,0,0,.18);border-radius:20px;padding:8px 4px}
+.step .candy{width:42px;height:42px;border-radius:50%;font-size:24px;display:grid;place-items:center;flex:none}
+.step input{width:58px;height:56px;border-radius:16px;border:0;text-align:center;font:800 26px "Baloo Bhaijaan 2",sans-serif;color:var(--ink);background:#fff}
+.reps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.reps button{height:58px;border-radius:16px;font-size:24px}
+.reps button.on{outline:4px solid #fff;outline-offset:2px}
+.custom{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;font-weight:700}
+.modes{display:grid;gap:10px}
+.mode{display:flex;align-items:center;gap:12px;min-height:56px;border-radius:18px;background:rgba(255,255,255,.12);padding:6px 14px;font-weight:800;font-size:18px;text-align:start}
+.mode i{width:28px;height:28px;border-radius:50%;background:#4b0f99;box-shadow:inset 0 2px 4px rgba(0,0,0,.4);flex:none}
+.mode.on i{background:radial-gradient(circle at 40% 35%,#d6ff9a,var(--grn) 55%,var(--grn2))}
+.mode small{display:block;font-size:13px;font-weight:600;opacity:.85}
+.ok{display:block;margin:16px auto 0;min-width:200px;height:62px;border-radius:32px;font-size:28px}
+.saved{display:grid;gap:12px}
+.card{display:flex;align-items:center;gap:8px}
+.card .candy{flex:1;min-height:70px;border-radius:20px;padding:8px 16px;text-align:start;display:block}
+.card b{display:block;font-size:21px}.card small{font-size:15px;font-weight:700}
+.del{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.18);font-size:20px;flex:none}
+.del.sure{background:#ff5b5b;font-size:14px;width:64px}
+.empty{text-align:center;font-weight:700;padding:16px;opacity:.9}
+.toast{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:var(--pur2);font-weight:800;
+padding:8px 20px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transition:opacity .25s;pointer-events:none;z-index:20;white-space:nowrap}
+.toast.show{opacity:1}
+@media(orientation:landscape) and (max-height:560px){.stage{grid-template-rows:minmax(0,1fr)}.info{display:none}#play{width:76px;height:76px}.ctl{padding-top:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="candy pur" id="openSaved" type="button"><svg viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v19l-7-4-7 4V3a1 1 0 0 1 1-1z"/></svg>المحفوظ</button>
+  <div class="brand">المنشاوي<small>ترديد أطفال</small></div>
+  <button class="candy blu" id="openPick" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h7v16H4zM13 4h7v16h-7z"/></svg>السور</button>
+</header>
+
+<main class="stage">
+  <div class="frame"><div class="page">
+    <div class="cart" id="cart">سُورَةُ الملك</div>
+    <div class="text" id="text"></div>
+  </div></div>
+  <div class="info"><span id="info">اضغط ▶ للبدء</span><div class="dots" id="dots"></div></div>
+</main>
+
+<nav class="ctl">
+  <button class="candy grn side" id="openRep" type="button" aria-label="التكرار"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg><b id="badge">20</b></button>
+  <button class="candy yel arr" id="prev" type="button" aria-label="الآية السابقة"><svg viewBox="0 0 24 24"><path d="M4 12l8-8v5h8v6h-8v5z" transform="rotate(180 12 12)"/></svg></button>
+  <button class="candy pink" id="play" type="button" aria-label="تشغيل"></button>
+  <button class="candy yel arr" id="next" type="button" aria-label="الآية التالية"><svg viewBox="0 0 24 24"><path d="M4 12l8-8v5h8v6h-8v5z"/></svg></button>
+  <button class="candy org side" id="save" type="button" aria-label="حفظ"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg></button>
+</nav>
+
+<!-- choose surah / juz -->
+<div class="sheet" id="pickSheet"><div class="panel">
+  <div class="title candy pink">اختار السورة</div>
+  <button class="x candy pink" data-close type="button" aria-label="إغلاق">✕</button>
+  <div class="tabs"><button id="tabS" class="on" type="button">السور</button><button id="tabJ" type="button">الأجزاء</button></div>
+  <input class="search" id="search" type="search" placeholder="ابحث باسم السورة…">
+  <div class="body"><div id="pickList"></div></div>
+</div></div>
+
+<!-- repeat -->
+<div class="sheet" id="repSheet"><div class="panel">
+  <div class="title candy pink">تحديد التكرار</div>
+  <button class="x candy pink" data-close type="button" aria-label="إغلاق">✕</button>
+  <div class="body">
+    <div class="chosen"><span id="repName"></span><button id="change" type="button">تغيير</button></div>
+    <div class="range">
+      <div><div class="lab">من آية</div><div class="step"><button class="candy grn" data-t="f" data-d="1" type="button">+</button><input id="f" type="number" inputmode="numeric"><button class="candy pink" data-t="f" data-d="-1" type="button">−</button></div></div>
+      <div><div class="lab">إلى آية</div><div class="step"><button class="candy grn" data-t="t" data-d="1" type="button">+</button><input id="t" type="number" inputmode="numeric"><button class="candy pink" data-t="t" data-d="-1" type="button">−</button></div></div>
+    </div>
+    <div class="lab">كام مرة؟</div>
+    <div class="reps" id="reps"></div>
+    <div class="custom">عدد تاني:<div class="step" style="padding:4px 8px"><button class="candy grn" data-t="r" data-d="1" type="button">+</button><input id="r" type="number" inputmode="numeric"><button class="candy pink" data-t="r" data-d="-1" type="button">−</button></div></div>
+    <div class="lab">إزاي يكرر؟</div>
+    <div class="modes">
+      <button class="mode" data-m="range" type="button"><i></i><span>كرر المقطع كله<small>يقرأ الآيات كلها ويعيدها من الأول</small></span></button>
+      <button class="mode" data-m="each" type="button"><i></i><span>كرر كل آية لوحدها<small>يعيد الآية لحد ما تخلص المرات وبعدين اللي بعدها</small></span></button>
+    </div>
+    <button class="candy grn ok" id="ok" type="button">موافق</button>
+  </div>
+</div></div>
+
+<!-- saved -->
+<div class="sheet" id="savedSheet"><div class="panel">
+  <div class="title candy pink">المحفوظ</div>
+  <button class="x candy pink" data-close type="button" aria-label="إغلاق">✕</button>
+  <div class="body"><div class="saved" id="savedList"></div></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<audio id="player" preload="auto" playsinline></audio>
+
+<script>
+{
+const NAMES="الفاتحة،البقرة،آل عمران،النساء،المائدة،الأنعام،الأعراف،الأنفال،التوبة،يونس،هود،يوسف،الرعد،إبراهيم،الحجر،النحل،الإسراء،الكهف،مريم،طه،الأنبياء،الحج،المؤمنون،النور،الفرقان،الشعراء،النمل،القصص،العنكبوت،الروم،لقمان،السجدة،الأحزاب،سبأ،فاطر،يس،الصافات،ص،الزمر،غافر،فصلت،الشورى،الزخرف،الدخان،الجاثية،الأحقاف،محمد،الفتح،الحجرات،ق،الذاريات،الطور،النجم،القمر،الرحمن،الواقعة،الحديد،المجادلة،الحشر،الممتحنة،الصف،الجمعة،المنافقون،التغابن،الطلاق،التحريم،الملك،القلم،الحاقة،المعارج،نوح،الجن،المزمل،المدثر،القيامة،الإنسان،المرسلات،النبأ،النازعات،عبس،التكوير،الانفطار،المطففين،الانشقاق،البروج،الطارق،الأعلى،الغاشية،الفجر،البلد،الشمس،الليل،الضحى،الشرح،التين،العلق،القدر،البينة،الزلزلة،العاديات،القارعة،التكاثر،العصر،الهمزة،الفيل،قريش،الماعون،الكوثر،الكافرون،النصر،المسد،الإخلاص،الفلق،الناس".split("،");
+const COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+const JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+const COLORS=["blu","org","pur","pink","grn"];
+const BASE="https://everyayah.com/data/Minshawy_Teacher_128kbps/";
+const BSM="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+const $=id=>document.getElementById(id);
+const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const pad=n=>String(n).padStart(3,"0");
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const player=$("player");
+const ICON={play:'<svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>',load:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10h-3a7 7 0 1 1-7-7z"/></svg>'};
+
+let cur=store.get("mk2.cur",{s:67,f:1,t:12,r:20,m:"range"}),draft=null,lim=null,presets=store.get("mk.presets",[]),run=null,tok=0;
+
+function juzRange(j){const [s,a]=JUZ[j-1];let es,ea;if(j===30){es=114;ea=6}else{const [ns,na]=JUZ[j];if(na===1){es=ns-1;ea=COUNTS[es-1]}else{es=ns;ea=na-1}}return{s,a,es,ea}}
+const label=p=>`${NAMES[p.s-1]} ${p.f===p.t?p.f:p.f+" ← "+p.t}`;
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1800)}
+
+/* ---------- sheets ---------- */
+function open(id){document.querySelectorAll(".sheet").forEach(s=>s.classList.toggle("open",s.id===id))}
+function closeAll(){open("")}
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeAll);
+document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target===s)closeAll()}));
+
+/* ---------- surah / juz picker ---------- */
+let tab="s",juzOpen=0;
+function drawPick(){
+  const q=$("search").value.trim();
+  $("search").hidden=tab!=="s";
+  let html="";
+  if(tab==="s"){
+    html='<div class="grid">'+NAMES.map((n,i)=>({n,i})).filter(x=>!q||x.n.includes(q)||String(x.i+1)===q).map(({n,i})=>
+      `<button class="candy tile ${COLORS[i%5]}" data-s="${i+1}" type="button"><small>${i+1}</small><span>${n}</span></button>`).join("")+"</div>";
+  }else if(!juzOpen){
+    html='<div class="grid">'+JUZ.map((j,i)=>`<button class="candy tile ${COLORS[i%5]}" data-j="${i+1}" type="button"><span>الجزء ${i+1}</span><small>${NAMES[j[0]-1]}</small></button>`).join("")+"</div>";
+  }else{
+    const r=juzRange(juzOpen);let list=[];for(let s=r.s;s<=r.es;s++)list.push(s);
+    html=`<button class="back" data-back type="button">→ رجوع للأجزاء</button><div class="lab">الجزء ${juzOpen}</div><div class="grid">`+list.map((s,i)=>{
+      const f=s===r.s?r.a:1,t=s===r.es?r.ea:COUNTS[s-1];
+      return`<button class="candy tile ${COLORS[i%5]}" data-s="${s}" data-f="${f}" data-t="${t}" type="button"><span>${NAMES[s-1]}</span><small>${f} ← ${t}</small></button>`}).join("")+"</div>";
+  }
+  $("pickList").innerHTML=html;
+}
+$("tabS").onclick=()=>{tab="s";$("tabS").classList.add("on");$("tabJ").classList.remove("on");drawPick()};
+$("tabJ").onclick=()=>{tab="j";juzOpen=0;$("tabJ").classList.add("on");$("tabS").classList.remove("on");drawPick()};
+$("search").addEventListener("input",drawPick);
+$("pickList").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.back!==undefined){juzOpen=0;drawPick();return}
+  if(b.dataset.j){juzOpen=+b.dataset.j;drawPick();return}
+  if(b.dataset.s){const s=+b.dataset.s,min=b.dataset.f?+b.dataset.f:1,max=b.dataset.t?+b.dataset.t:COUNTS[s-1];
+    lim={min,max};draft={s,f:min,t:Math.min(max,min+Math.min(9,max-min)),r:(draft||cur).r,m:(draft||cur).m};openRep(true)}
+});
+$("openPick").onclick=()=>{$("search").value="";drawPick();open("pickSheet")};
+
+/* ---------- repeat sheet ---------- */
+$("reps").innerHTML=[1,3,5,10,20].map((n,i)=>`<button class="candy ${COLORS[i]}" data-n="${n}" type="button">${n}</button>`).join("");
+function openRep(fresh){if(!fresh){draft={...cur};lim={min:1,max:COUNTS[cur.s-1]}}drawRep();open("repSheet")}
+function drawRep(){
+  const d=draft;d.f=Math.min(Math.max(Math.round(d.f)||lim.min,lim.min),lim.max);d.t=Math.min(Math.max(Math.round(d.t)||d.f,d.f),lim.max);d.r=Math.min(Math.max(Math.round(d.r)||1,1),200);
+  $("repName").textContent="سورة "+NAMES[d.s-1];$("f").value=d.f;$("t").value=d.t;$("r").value=d.r;
+  document.querySelectorAll("#reps button").forEach(b=>b.classList.toggle("on",+b.dataset.n===d.r));
+  document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("on",b.dataset.m===d.m));
+}
+$("repSheet").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.t){draft[b.dataset.t]=(+draft[b.dataset.t]||0)+ +b.dataset.d;if(b.dataset.t==="f"&&draft.f>draft.t)draft.t=draft.f;drawRep()}
+  else if(b.dataset.n){draft.r=+b.dataset.n;drawRep()}
+  else if(b.dataset.m){draft.m=b.dataset.m;drawRep()}
+});
+["f","t","r"].forEach(k=>$(k).addEventListener("change",()=>{draft[k]=+$(k).value;drawRep()}));
+$("change").onclick=()=>{$("search").value="";drawPick();open("pickSheet")};
+$("ok").onclick=()=>{drawRep();cur={...draft};store.set("mk2.cur",cur);closeAll();begin(0)};
+$("openRep").onclick=()=>openRep(false);
+
+/* ---------- saved ---------- */
+function drawSaved(){
+  $("savedList").innerHTML=presets.length?presets.map((p,i)=>`<div class="card"><button class="candy ${COLORS[i%5]}" data-i="${i}" type="button"><b>${NAMES[p.s-1]}</b><small>من آية ${p.f} إلى ${p.t} · ${p.r} مرة · ${p.m==="each"?"كل آية لوحدها":"المقطع كله"}</small></button><button class="del" data-del="${i}" type="button" aria-label="مسح">✕</button></div>`).join("")
+  :'<div class="empty">لسه مفيش حاجة محفوظة.<br>اختار الآيات واضغط على القلب البرتقالي تحت عشان تحفظها.</div>';
+}
+$("savedList").addEventListener("click",e=>{
+  const d=e.target.closest("[data-del]"),b=e.target.closest("[data-i]");
+  if(d){if(d.classList.contains("sure")){presets.splice(+d.dataset.del,1);store.set("mk.presets",presets);drawSaved();toast("اتمسح")}
+    else{d.classList.add("sure");d.textContent="مسح؟";setTimeout(()=>{if(d.isConnected){d.classList.remove("sure");d.textContent="✕"}},2500)}return}
+  if(b){const p=presets[+b.dataset.i];cur={s:p.s,f:p.f,t:p.t,r:p.r,m:p.m||"range"};store.set("mk2.cur",cur);closeAll();begin(0)}
+});
+$("openSaved").onclick=()=>{drawSaved();open("savedSheet")};
+$("save").onclick=()=>{const p={s:cur.s,f:cur.f,t:cur.t,r:cur.r,m:cur.m};
+  if(presets.some(x=>x.s===p.s&&x.f===p.f&&x.t===p.t&&x.r===p.r&&(x.m||"range")===p.m)){toast("محفوظة قبل كده ✓");return}
+  presets.unshift(p);store.set("mk.presets",presets);toast("اتحفظت ✓ "+label(p))};
+
+/* ---------- Quran text ---------- */
+async function getText(s){
+  const k="mk.txt."+s,c=store.get(k,null);if(c)return c;
+  try{const r=await fetch(`https://api.alquran.cloud/v1/surah/${s}/quran-uthmani`);const j=await r.json();
+    const arr=j.data.ayahs.map((a,i)=>{let t=a.text;if(i===0&&s!==1&&s!==9){const w=t.split(" ");if(w[0].startsWith("بِسْمِ"))t=w.slice(4).join(" ")}return t});
+    store.set(k,arr);return arr}catch(e){return null}
+}
+async function drawText(){
+  const p=cur,my=tok;$("cart").textContent="سُورَةُ "+NAMES[p.s-1];
+  $("text").innerHTML='<div class="hint">جاري تحميل الآيات…</div>';
+  const t=await getText(p.s);if(my!==tok&&run)return;
+  let h=p.f===1&&p.s!==1&&p.s!==9?`<span class="bsm" data-bsm>${BSM}</span>`:"";
+  for(let a=p.f;a<=p.t;a++)h+=`<span class="ay" data-a="${a}">${t?t[a-1]:"آية "+a} <span class="num">﴿${ar(a)}﴾</span></span> `;
+  if(!t)h+='<div class="hint">النص محتاج إنترنت، بس الصوت شغال عادي</div>';
+  $("text").innerHTML=h;mark();
+}
+$("text").addEventListener("click",e=>{const s=e.target.closest(".ay");if(!s)return;const a=+s.dataset.a;
+  if(!run){begin(0,a);return}const g=run.segs[run.idx];
+  const j=run.segs.findIndex(x=>!x.bism&&x.a===a&&(cur.m==="each"||x.round===(g.round||1)));if(j>=0){unlock();playIdx(j)}});
+
+/* ---------- audio ---------- */
+const srcs=new Map(),ready=new Map(),urlOf=(s,a)=>BASE+pad(s)+pad(a)+".mp3";
+function srcFor(s,a){const k=s+":"+a;if(!srcs.has(k))srcs.set(k,loadSrc(s,a));return srcs.get(k)}
+async function loadSrc(s,a){
+  const u=urlOf(s,a);
+  try{let c=null;try{c=await caches.open("mk-audio-v1")}catch(e){}
+    let r=c&&await c.match(u);
+    if(!r){r=await fetch(u);if(!r.ok)throw 0;if(c)c.put(u,r.clone()).catch(()=>{})}
+    const b=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:"audio/mpeg"}));ready.set(s+":"+a,b);return b}
+  catch(e){return u}
+}
+function build(p){const g=[];
+  if(p.f===1&&p.s!==1&&p.s!==9)g.push({s:1,a:1,bism:true,round:0});
+  if(p.m==="each"){for(let a=p.f;a<=p.t;a++)for(let r=1;r<=p.r;r++)g.push({s:p.s,a,round:r})}
+  else for(let r=1;r<=p.r;r++)for(let a=p.f;a<=p.t;a++)g.push({s:p.s,a,round:r});
+  return g}
+function unlock(){}
+function begin(i,atAyah){
+  stopAll();unlock();
+  run={segs:build(cur),idx:0,t:++tok};
+  if(atAyah)i=Math.max(0,run.segs.findIndex(x=>!x.bism&&x.a===atAyah));
+  $("badge").textContent=cur.r;drawText();
+  const uniq=[...new Set(run.segs.map(x=>x.s+":"+x.a))];
+  let k=0;const next=()=>{if(k<uniq.length){const[s,a]=uniq[k++].split(":");srcFor(+s,+a).then(next)}};next();next();
+  playIdx(i);media();
+}
+function playIdx(i,direct){
+  if(!run)return;run.idx=i;const g=run.segs[i];show(g);
+  const src=(!direct&&ready.get(g.s+":"+g.a))||urlOf(g.s,g.a);
+  if(player.dataset.cur!==src){player.src=src;player.dataset.cur=src}else player.currentTime=0;
+  if(player.paused)setBtn("load");
+  player.play().then(()=>setBtn("pause")).catch(e=>{if(e&&e.name==="AbortError")return;setBtn("play");toast("اضغط ▶ للتشغيل")});
+}
+player.addEventListener("error",()=>{
+  if(!run||!player.dataset.cur)return;const g=run.segs[run.idx];
+  if(player.dataset.cur.startsWith("blob:")){ready.delete(g.s+":"+g.a);playIdx(run.idx,true);return}
+  setBtn("play");$("info").textContent="الصوت مش بيوصل — اتأكد من النت وجرب تاني";
+});
+function stopAll(){tok++;run=null;player.pause();setBtn("play")}
+player.addEventListener("ended",()=>{if(!run)return;
+  if(run.idx+1<run.segs.length)playIdx(run.idx+1);else{const p=cur;stopAll();$("info").textContent=`ما شاء الله! خلصت ${p.r} مرة`;mark(-1);toast("أحسنت! ما شاء الله")}});
+player.addEventListener("pause",()=>{if(run&&!player.ended)setBtn("play")});
+player.addEventListener("playing",()=>{if(run)setBtn("pause")});player.addEventListener("waiting",()=>{if(run)setBtn("load")});
+function setBtn(s){$("play").innerHTML=ICON[s];$("play").classList.toggle("load",s==="load");$("play").setAttribute("aria-label",s==="pause"?"إيقاف مؤقت":"تشغيل")}
+$("play").onclick=()=>{if(!run){begin(0);return}if(player.paused)player.play().catch(()=>{});else player.pause()};
+function jump(dir){
+  if(!run){begin(0);return}const S=run.segs,same=(x,y)=>x.s===y.s&&x.a===y.a;let j=run.idx;
+  if(cur.m==="each"){const g=S[j];
+    if(dir>0){while(j<S.length&&same(S[j],g))j++}
+    else{while(j>0&&same(S[j-1],g))j--;if(j>0){j--;while(j>0&&same(S[j-1],S[j]))j--}}}
+  else j+=dir;
+  if(j<0||j>=S.length)return;unlock();playIdx(j)}
+$("next").onclick=()=>jump(1);$("prev").onclick=()=>jump(-1);
+
+function mark(){
+  document.querySelectorAll(".ay.on,.bsm.on").forEach(x=>x.classList.remove("on"));
+  if(!run)return;const g=run.segs[run.idx];
+  const el=g.bism?document.querySelector("[data-bsm]"):document.querySelector(`.ay[data-a="${g.a}"]`);
+  if(el){el.classList.add("on");el.scrollIntoView({block:"center",behavior:"smooth"})}
+}
+function show(g){
+  const p=cur,rd=g.bism?1:g.round;
+  $("info").textContent=g.bism?"البسملة":`آية ${g.a} · المرة ${rd} من ${p.r}`;
+  const n=Math.min(p.r,30);
+  $("dots").innerHTML=p.r>30?"":Array.from({length:n},(_,i)=>`<i class="${i+1<rd?"d":i+1===rd&&!g.bism?"n":""}"></i>`).join("");
+  mark();
+  if("mediaSession" in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:g.bism?"البسملة":`${NAMES[p.s-1]} - آية ${g.a}`,artist:`المنشاوي مع الأطفال · ${rd}/${p.r}`,album:label(p)})}catch(e){}
+}
+function media(){if(!("mediaSession" in navigator))return;const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
+  h("play",()=>player.play());h("pause",()=>player.pause());h("nexttrack",()=>jump(1));h("previoustrack",()=>jump(-1))}
+
+/* ---------- init ---------- */
+setBtn("play");$("badge").textContent=cur.r;drawText().then(()=>{$("info").textContent=`${label(cur)} · ${cur.r} مرة — اضغط ▶`});
+}
+</script>
+</body>
+</html>
