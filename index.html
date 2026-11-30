@@ -91,6 +91,8 @@ background:linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 -6px 0 rgba(0
 .addkid{display:flex;gap:8px;margin-top:12px}
 .addkid input{flex:1;min-height:52px;border-radius:16px;border:0;padding:0 14px;font:700 17px "Baloo Bhaijaan 2",sans-serif;color:var(--ink)}
 .addkid .candy{padding:0 18px;border-radius:16px;font-size:18px}
+.memlink{display:block;margin:14px auto 0;min-height:44px;padding:4px 14px;border-radius:14px;background:rgba(255,255,255,.14);font-weight:700;font-size:15px;color:#fff}
+.membar{display:flex;align-items:center;gap:10px;margin:10px 4px 0}.membar .bar{flex:1;width:auto;margin:0;height:12px}.membar small{font-weight:800;font-size:15px;white-space:nowrap}
 .sleeps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .sleeps button{min-height:62px;border-radius:18px;font-size:22px}
 .sleeps button.on{outline:4px solid #fff;outline-offset:2px}
@@ -217,6 +219,7 @@ padding:8px 20px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.25);opacit
   <button class="x candy pink" data-close type="button" aria-label="إغلاق">✕</button>
   <div class="body">
     <div class="chosen" id="repName"></div>
+    <button class="memlink" id="toMem" type="button" style="margin:8px auto 0;border:2px solid #b4f25c">✓ حافظها؟ علّمها محفوظة من غير ما تسمع</button>
     <div class="range">
       <div><div class="lab">من آية</div><div class="step"><button class="candy grn" data-t="f" data-d="1" type="button">+</button><input id="f" type="number" inputmode="numeric"><button class="candy pink" data-t="f" data-d="-1" type="button">−</button></div></div>
       <div><div class="lab">إلى آية</div><div class="step"><button class="candy grn" data-t="t" data-d="1" type="button">+</button><input id="t" type="number" inputmode="numeric"><button class="candy pink" data-t="t" data-d="-1" type="button">−</button></div></div>
@@ -231,6 +234,23 @@ padding:8px 20px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.25);opacit
       <button class="mode" data-m="each" type="button"><i></i><span>كرر كل آية لوحدها<small>يعيد الآية لحد ما تخلص المرات وبعدين اللي بعدها</small></span></button>
     </div>
     <button class="candy grn ok" id="ok" type="button">يلا نبدأ</button>
+  </div>
+</div></div>
+
+<!-- mark memorized -->
+<div class="sheet" id="memSheet"><div class="panel">
+  <div class="title candy pink">علّم الحفظ</div>
+  <button class="x candy pink" data-close type="button" aria-label="إغلاق">✕</button>
+  <div class="body">
+    <div class="chosen" id="memName"></div>
+    <div class="membar"><span class="bar"><i id="memH"></i><u id="memM"></u></span><small id="memPct"></small></div>
+    <div class="range">
+      <div><div class="lab">حفظ من آية</div><div class="step"><button class="candy grn" data-mt="f" data-d="1" type="button">+</button><input id="mf" type="number" inputmode="numeric"><button class="candy pink" data-mt="f" data-d="-1" type="button">−</button></div></div>
+      <div><div class="lab">إلى آية</div><div class="step"><button class="candy grn" data-mt="t" data-d="1" type="button">+</button><input id="mt" type="number" inputmode="numeric"><button class="candy pink" data-mt="t" data-d="-1" type="button">−</button></div></div>
+    </div>
+    <div class="quick" id="memQuick"></div>
+    <button class="candy grn ok" id="memOk" type="button">حفظها ✓</button>
+    <button class="memlink" id="memUndo" type="button">شيل علامة الحفظ من الآيات دي</button>
   </div>
 </div></div>
 
@@ -477,16 +497,31 @@ function jump(dir){
   if(j<0||j>=S.length)return;playIdx(j)}
 $("next").onclick=()=>jump(1);$("prev").onclick=()=>jump(-1);
 
-/* memorized */
-function markMem(){
-  let fresh=0;for(let a=cur.f;a<=cur.t;a++){if(P(cur.s)[a-1]!=="2")fresh++;setAy(cur.s,a,2)}
-  if(fresh){addStars(3);confetti()}
-  st.seen[cur.s]=Date.now();store.set(K("stats"),st);
-  const done=pct(cur.s).done;
-  toast(done?`ما شاء الله! حفظت سورة ${NAMES[cur.s-1]} كلها`:fresh?"برافو! +3 نجوم":"متعلّمة إنها محفوظة ✓");
-  closeAll();
+/* memorized: choose any range, default = whole surah (or the juz part) */
+let mem=null;
+function setRange(s,f,t,v){const p=P(s).split("");for(let a=f;a<=t;a++)p[a-1]=v==="2"?"2":(p[a-1]==="2"?"1":p[a-1]);prog[s]=p.join("");store.set(K("prog"),prog)}
+function openMem(s,min,max,hint){mem={s,min,max,f:min,t:max,hint};drawMem();open("memSheet")}
+function drawMem(){const m=mem;
+  m.f=Math.min(Math.max(Math.round(m.f)||m.min,m.min),m.max);m.t=Math.min(Math.max(Math.round(m.t)||m.f,m.f),m.max);
+  $("memName").textContent="سورة "+NAMES[m.s-1];$("mf").value=m.f;$("mt").value=m.t;
+  const q=pct(m.s),p=P(m.s);let mc=0;for(const c of p)if(c==="2")mc++;
+  $("memH").style.width=q.h+"%";$("memM").style.width=q.m+"%";$("memPct").textContent=`محفوظ ${mc} من ${p.length}`;
+  $("memQuick").innerHTML=`<button data-mq="all" type="button">السورة كلها (${m.max-m.min+1})</button>`+(m.hint?`<button data-mq="hint" type="button">اللي بسمعه (${m.hint.f} ← ${m.hint.t})</button>`:"");
+  $("memOk").textContent=m.f===m.min&&m.t===m.max?"حفظ السورة كلها ✓":`حفظ من ${m.f} لـ ${m.t} ✓`;
 }
-$("memBtn").onclick=markMem;$("celMem").onclick=markMem;
+$("memSheet").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.mt){mem[b.dataset.mt]=(+mem[b.dataset.mt]||0)+ +b.dataset.d;if(b.dataset.mt==="f"&&mem.f>mem.t)mem.t=mem.f;drawMem()}
+  else if(b.dataset.mq){if(b.dataset.mq==="all"){mem.f=mem.min;mem.t=mem.max}else{mem.f=mem.hint.f;mem.t=mem.hint.t}drawMem()}});
+["f","t"].forEach(k=>$("m"+k).addEventListener("change",()=>{mem[k]=+$("m"+k).value;drawMem()}));
+$("memOk").onclick=()=>{drawMem();const m=mem,p=P(m.s);let fresh=0;for(let a=m.f;a<=m.t;a++)if(p[a-1]!=="2")fresh++;
+  setRange(m.s,m.f,m.t,"2");if(fresh){addStars(3);confetti()}
+  st.seen[m.s]=Date.now();store.set(K("stats"),st);
+  toast(pct(m.s).done?`ما شاء الله! حفظ سورة ${NAMES[m.s-1]} كلها`:fresh?"برافو! +3 نجوم":"كانت متعلّمة محفوظة ✓");
+  closeAll();if($("home").classList.contains("on"))drawHome()};
+$("memUndo").onclick=()=>{drawMem();setRange(mem.s,mem.f,mem.t,"1");toast("اتشالت علامة الحفظ");closeAll();if($("home").classList.contains("on"))drawHome()};
+$("toMem").onclick=()=>openMem(draft.s,lim.min,lim.max);
+const memFromPlayer=()=>openMem(cur.s,1,COUNTS[cur.s-1],{f:cur.f,t:cur.t});
+$("memBtn").onclick=memFromPlayer;$("celMem").onclick=memFromPlayer;
 $("celAgain").onclick=()=>{closeAll();begin(0)};
 $("celHome").onclick=()=>{closeAll();show("home")};
 function confetti(){const c=$("conf"),cols=["#ff4fa3","#ffd23f","#7ed321","#29b6f6","#a259ff","#ffa726"];
