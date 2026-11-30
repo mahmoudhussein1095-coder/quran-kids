@@ -163,6 +163,7 @@ padding:8px 20px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.25);opacit
 @media(orientation:landscape) and (max-height:560px){.stage{grid-template-rows:minmax(0,1fr)}.info{display:none}#play{width:76px;height:76px}.ctl{padding-top:4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script data-goatcounter="https://quran-kids.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <!-- ================= HOME ================= -->
@@ -305,6 +306,7 @@ const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const pad=n=>String(n).padStart(3,"0");
 const urlOf=(s,a)=>BASE+pad(s)+pad(a)+".mp3";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ev=(name,s)=>{try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:name+(s?"/"+s:""),title:(s?NAMES[s-1]+" - ":"")+name,event:true})}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 const player=$("audio");
 const ICON={play:'<svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>',load:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10h-3a7 7 0 1 1-7-7z"/></svg>'};
@@ -454,7 +456,7 @@ function build(p){const g=[];
   return g}
 function begin(i,atAyah){
   stopAll();
-  run={segs:build(cur),idx:0,t:++tok};addDay();
+  run={segs:build(cur),idx:0,t:++tok};addDay();ev("play",cur.s);
   if(atAyah)i=Math.max(0,run.segs.findIndex(x=>!x.bism&&x.a===atAyah));
   $("badge").textContent=cur.r;drawText();
   const uniq=[...new Set(run.segs.map(x=>x.s+":"+x.a))];
@@ -477,7 +479,7 @@ function stopAll(){tok++;run=null;player.pause();setBtn("play")}
 player.addEventListener("ended",()=>{if(!run)return;if(checkSleep())return;const g=run.segs[run.idx];
   if(!g.bism)setAy(g.s,g.a,1);
   if(run.idx+1<run.segs.length)playIdx(run.idx+1);else finish()});
-function finish(){const p=cur;stopAll();addStars(1);mark();
+function finish(){const p=cur;stopAll();addStars(1);mark();ev(p.review?"review-done":"finished",p.s);
   st.seen[p.s]=Date.now();if(p.review){st.rev=today();addStars(2)}store.set(K("stats"),st);
   $("info").textContent=`ما شاء الله! خلصت ${p.r} مرة`;
   $("celTitle").textContent=`أحسنت يا ${kids.find(k=>k.id===kid).name}!`;$("celText").textContent=`سمعت ${label(p)} ${p.r} مرة وكسبت نجمة. لو حفظتها دوس "حفظتها" وخد 3 نجوم كمان`;
@@ -514,7 +516,7 @@ $("memSheet").addEventListener("click",e=>{const b=e.target.closest("button");if
   else if(b.dataset.mq){if(b.dataset.mq==="all"){mem.f=mem.min;mem.t=mem.max}else{mem.f=mem.hint.f;mem.t=mem.hint.t}drawMem()}});
 ["f","t"].forEach(k=>$("m"+k).addEventListener("change",()=>{mem[k]=+$("m"+k).value;drawMem()}));
 $("memOk").onclick=()=>{drawMem();const m=mem,p=P(m.s);let fresh=0;for(let a=m.f;a<=m.t;a++)if(p[a-1]!=="2")fresh++;
-  setRange(m.s,m.f,m.t,"2");if(fresh){addStars(3);confetti()}
+  setRange(m.s,m.f,m.t,"2");if(fresh){addStars(3);confetti();ev("memorized",m.s)}
   st.seen[m.s]=Date.now();store.set(K("stats"),st);
   toast(pct(m.s).done?`ما شاء الله! حفظ سورة ${NAMES[m.s-1]} كلها`:fresh?"برافو! +3 نجوم":"كانت متعلّمة محفوظة ✓");
   closeAll();if($("home").classList.contains("on"))drawHome()};
@@ -567,7 +569,7 @@ $("kidList").addEventListener("click",e=>{
 function switchKid(id){if(run)stopAll();kid=id;store.set("mk.kid",kid);loadKid();drawKids();drawHome();
   toast("أهلاً يا "+kids.find(k=>k.id===kid).name)}
 $("kidAdd").onclick=()=>{const n=$("kidInput").value.trim();if(!n){$("kidInput").focus();return}
-  const id="k"+Date.now().toString(36);kids.push({id,name:n});store.set("mk.kids",kids);switchKid(id);closeAll()};
+  const id="k"+Date.now().toString(36);kids.push({id,name:n});ev("new-kid");store.set("mk.kids",kids);switchKid(id);closeAll()};
 $("kidInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("kidAdd").click()});
 
 /* ---------- daily review ---------- */
