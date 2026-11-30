@@ -75,6 +75,26 @@ background:linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 -6px 0 rgba(0
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-inline-end:4px}
 .mini{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;display:none;align-items:center;gap:10px;border-radius:22px;padding:10px 14px;max-width:620px;margin:0 auto}
 .mini.on{display:flex}.mini span{flex:1;text-align:start;font-size:17px}
+.kidbtn{display:flex;align-items:center;gap:8px;min-height:50px;padding:4px 12px 4px 6px;border-radius:26px;font-size:17px;flex:none;max-width:44%}
+.kidbtn span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:800;color:#fff;background:var(--c,#ff4fa3);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);text-shadow:none;flex:none}
+.review{display:flex;align-items:center;gap:12px}
+.review .rv{flex:1;line-height:1.25}.review b{display:block;font-size:20px}.review small{font-size:15px;color:#6b5a8a;font-weight:700}
+.review .candy{min-height:52px;padding:4px 18px;font-size:18px;border-radius:18px;flex:none}
+.review.done{opacity:.85}
+.kids{display:grid;gap:10px}
+.kid{display:flex;align-items:center;gap:8px}
+.kid>button:first-child{flex:1;display:flex;align-items:center;gap:12px;min-height:62px;border-radius:20px;background:rgba(255,255,255,.14);padding:6px 12px;text-align:start;font-weight:800;font-size:20px}
+.kid.on>button:first-child{background:#fff;color:var(--pur2)}
+.kid small{display:block;font-size:13px;font-weight:700;opacity:.8}
+.kid .del{background:rgba(255,255,255,.18);color:#fff;height:46px}
+.addkid{display:flex;gap:8px;margin-top:12px}
+.addkid input{flex:1;min-height:52px;border-radius:16px;border:0;padding:0 14px;font:700 17px "Baloo Bhaijaan 2",sans-serif;color:var(--ink)}
+.addkid .candy{padding:0 18px;border-radius:16px;font-size:18px}
+.sleeps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sleeps button{min-height:62px;border-radius:18px;font-size:22px}
+.sleeps button.on{outline:4px solid #fff;outline-offset:2px}
+#sleepBtn{position:relative}#sleepBtn b{position:absolute;bottom:-8px;inset-inline-start:-6px;background:#fff;color:var(--blu2);border-radius:10px;font-size:13px;padding:0 6px;text-shadow:none}
 /* ---------- player ---------- */
 #player{grid-template-rows:auto minmax(0,1fr) auto}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}
@@ -148,6 +168,7 @@ padding:8px 20px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.25);opacit
  <div class="wrap">
   <div class="hero">
     <h1>يلا نحفظ قرآن<small>مع الشيخ المنشاوي وترديد الأطفال</small></h1>
+    <button class="kidbtn candy pur" id="kidBtn" type="button"><span class="av" id="kidAv"></span><span id="kidName"></span></button>
   </div>
   <div class="stats">
     <div class="stat candy yel"><b><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg><span id="stStars">0</span></b><small>نجومي</small></div>
@@ -155,6 +176,7 @@ padding:8px 20px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.25);opacit
     <div class="stat candy grn"><b><svg viewBox="0 0 24 24"><path d="M4 4h7v16H4zM13 4h7v16h-7z"/></svg><span id="stSur">0</span></b><small>سور حفظتها</small></div>
   </div>
   <button class="cont candy pink" id="contBtn" type="button" hidden><span class="pl"><svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg></span><span><b id="contName"></b><small id="contMeta"></small></span></button>
+  <div class="box review" id="revBox" hidden><div class="rv"><b id="revTitle"></b><small id="revMeta"></small></div><button class="candy grn" id="revBtn" type="button">راجع</button></div>
   <div class="box" id="savedBox" hidden><h2>المحفوظ عندي</h2><div class="chips" id="savedList"></div></div>
   <div class="box">
     <div class="tabs"><button data-tab="amma" class="on" type="button">جزء عمّ</button><button data-tab="all" type="button">كل السور</button><button data-tab="juz" type="button">الأجزاء</button></div>
@@ -170,7 +192,7 @@ padding:8px 20px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.25);opacit
 <section class="view" id="player">
  <header class="top">
   <button class="candy pur" id="goHome" type="button"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>الرئيسية</button>
-  <div class="brand">المنشاوي<small>ترديد أطفال</small></div>
+  <button class="candy blu" id="sleepBtn" type="button" aria-label="مؤقت النوم"><svg viewBox="0 0 24 24"><path d="M14 2a9 9 0 1 0 8 13A8 8 0 0 1 14 2z"/></svg>نوم<b id="sleepLeft" hidden></b></button>
   <button class="candy blu" id="hideBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg><span id="hideTxt">سمّع</span></button>
  </header>
  <main class="stage">
@@ -212,6 +234,27 @@ padding:8px 20px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.25);opacit
   </div>
 </div></div>
 
+<!-- kids -->
+<div class="sheet" id="kidSheet"><div class="panel">
+  <div class="title candy pink">مين بيحفظ؟</div>
+  <button class="x candy pink" data-close type="button" aria-label="إغلاق">✕</button>
+  <div class="body">
+    <div class="kids" id="kidList"></div>
+    <div class="lab">ضيف طفل جديد</div>
+    <div class="addkid"><input id="kidInput" maxlength="18" placeholder="اسم الطفل"><button class="candy grn" id="kidAdd" type="button">ضيف</button></div>
+  </div>
+</div></div>
+
+<!-- sleep -->
+<div class="sheet" id="sleepSheet"><div class="panel">
+  <div class="title candy pink">مؤقت النوم</div>
+  <button class="x candy pink" data-close type="button" aria-label="إغلاق">✕</button>
+  <div class="body">
+    <p style="margin:0 0 12px;font-weight:700;text-align:center">الصوت هيقف لوحده بعد:</p>
+    <div class="sleeps" id="sleeps"></div>
+  </div>
+</div></div>
+
 <!-- celebration -->
 <div class="sheet cel" id="celSheet"><div class="panel">
   <svg class="bigstar" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>
@@ -246,19 +289,28 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+
 const player=$("audio");
 const ICON={play:'<svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>',load:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10h-3a7 7 0 1 1-7-7z"/></svg>'};
 
-let cur=store.get("mk2.cur",null),draft=null,lim=null,presets=store.get("mk.presets",[]),run=null,tok=0;
-let prog=store.get("mk.prog",{}),st=store.get("mk.stats",{stars:0,days:[]});
+/* ---------- kids (each child has own progress, stars, saved) ---------- */
+let kids=store.get("mk.kids",null),kid=store.get("mk.kid",null);
+if(!kids||!kids.length){kids=[{id:"k1",name:"بطلي"}];kid="k1";
+  /* move data from the single-child version */
+  [["prog","mk.prog"],["stats","mk.stats"],["presets","mk.presets"],["cur","mk2.cur"]].forEach(([n,o])=>{const v=store.get(o,null);if(v!==null)store.set("mk.k.k1."+n,v)});
+  store.set("mk.kids",kids);store.set("mk.kid",kid)}
+if(!kids.some(k=>k.id===kid))kid=kids[0].id;
+const K=n=>"mk.k."+kid+"."+n;
+let cur,draft=null,lim=null,presets,run=null,tok=0,prog,st;
+function loadKid(){cur=store.get(K("cur"),null);presets=store.get(K("presets"),[]);prog=store.get(K("prog"),{});st=store.get(K("stats"),{stars:0,days:[]});st.seen=st.seen||{}}
+loadKid();
 const label=p=>`${NAMES[p.s-1]} ${p.f===p.t?p.f:p.f+" ← "+p.t}`;
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2000)}
 
 /* ---------- progress ---------- */
 const P=s=>prog[s]||"0".repeat(COUNTS[s-1]);
-function setAy(s,a,v){const p=P(s);if(+p[a-1]>=v)return;prog[s]=p.slice(0,a-1)+v+p.slice(a);store.set("mk.prog",prog)}
+function setAy(s,a,v){const p=P(s);if(+p[a-1]>=v)return;prog[s]=p.slice(0,a-1)+v+p.slice(a);store.set(K("prog"),prog)}
 function pct(s){const p=P(s),n=p.length;let h=0,m=0;for(const c of p){if(c!=="0")h++;if(c==="2")m++}return{h:h/n*100,m:m/n*100,done:m===n}}
 function streak(){const d=new Set(st.days);let n=0,x=new Date();if(!d.has(today()))x.setDate(x.getDate()-1);
   while(d.has(x.getFullYear()+"-"+(x.getMonth()+1)+"-"+x.getDate())){n++;x.setDate(x.getDate()-1)}return n}
-function addDay(){const t=today();if(!st.days.includes(t)){st.days.push(t);st.days=st.days.slice(-400);store.set("mk.stats",st)}}
-function addStars(n){st.stars=(st.stars||0)+n;store.set("mk.stats",st)}
+function addDay(){const t=today();if(!st.days.includes(t)){st.days.push(t);st.days=st.days.slice(-400);store.set(K("stats"),st)}}
+function addStars(n){st.stars=(st.stars||0)+n;store.set(K("stats"),st)}
 
 /* ---------- views ---------- */
 function show(v){$("home").classList.toggle("on",v==="home");$("player").classList.toggle("on",v==="player");if(v==="home")drawHome()}
@@ -299,20 +351,21 @@ function drawSaved(){
 }
 $("savedList").addEventListener("click",e=>{
   const d=e.target.closest("[data-del]"),b=e.target.closest("[data-i]");
-  if(d){if(d.classList.contains("sure")){presets.splice(+d.dataset.del,1);store.set("mk.presets",presets);drawSaved();toast("اتمسح")}
+  if(d){if(d.classList.contains("sure")){presets.splice(+d.dataset.del,1);store.set(K("presets"),presets);drawSaved();toast("اتمسح")}
     else{d.classList.add("sure");d.textContent="مسح؟";setTimeout(()=>{if(d.isConnected){d.classList.remove("sure");d.textContent="✕"}},2500)}return}
   if(b){const p=presets[+b.dataset.i];startWith({s:p.s,f:p.f,t:p.t,r:p.r,m:p.m||"range"})}
 });
 function drawHome(){
+  drawKidBtn();drawReview();
   $("stStars").textContent=st.stars||0;$("stDays").textContent=streak();
   $("stSur").textContent=NAMES.filter((_,i)=>prog[i+1]&&pct(i+1).done).length;
-  const last=store.get("mk2.cur",null);$("contBtn").hidden=!last||!!run;
+  const last=cur;$("contBtn").hidden=!last||!!run;
   if(last){$("contName").textContent="كمّل: "+label(last);$("contMeta").textContent=`${last.r} مرة · ${last.m==="each"?"كل آية لوحدها":"المقطع كله"}`}
   $("mini").classList.toggle("on",!!run);
   if(run){const g=run.segs[run.idx];$("miniTxt").textContent=g.bism?"البسملة":`${NAMES[cur.s-1]} · آية ${g.a}`}
   drawSaved();drawPick();
 }
-$("contBtn").onclick=()=>startWith(store.get("mk2.cur",null));
+$("contBtn").onclick=()=>startWith(cur);
 
 /* ---------- repeat sheet ---------- */
 $("reps").innerHTML=[1,3,5,10,20].map((n,i)=>`<button class="candy ${COLORS[i]}" data-n="${n}" type="button">${n}</button>`).join("");
@@ -336,8 +389,8 @@ $("ok").onclick=()=>{drawRep();startWith({...draft})};
 $("openRep").onclick=()=>{draft={...cur};lim={min:1,max:COUNTS[cur.s-1]};openRep()};
 $("save").onclick=()=>{const p={s:cur.s,f:cur.f,t:cur.t,r:cur.r,m:cur.m};
   if(presets.some(x=>x.s===p.s&&x.f===p.f&&x.t===p.t&&x.r===p.r&&(x.m||"range")===p.m)){toast("محفوظة قبل كده ✓");return}
-  presets.unshift(p);store.set("mk.presets",presets);toast("اتحفظت في الرئيسية ✓")};
-function startWith(p){if(!p)return;cur=p;store.set("mk2.cur",cur);closeAll();show("player");begin(0)}
+  presets.unshift(p);store.set(K("presets"),presets);toast("اتحفظت في الرئيسية ✓")};
+function startWith(p){if(!p)return;cur=p;store.set(K("cur"),cur);closeAll();show("player");begin(0)}
 
 /* ---------- Quran text ---------- */
 async function getText(s){
@@ -401,12 +454,13 @@ player.addEventListener("error",()=>{
   setBtn("play");$("info").textContent="الصوت مش بيوصل — اتأكد من النت وجرب تاني";
 });
 function stopAll(){tok++;run=null;player.pause();setBtn("play")}
-player.addEventListener("ended",()=>{if(!run)return;const g=run.segs[run.idx];
+player.addEventListener("ended",()=>{if(!run)return;if(checkSleep())return;const g=run.segs[run.idx];
   if(!g.bism)setAy(g.s,g.a,1);
   if(run.idx+1<run.segs.length)playIdx(run.idx+1);else finish()});
 function finish(){const p=cur;stopAll();addStars(1);mark();
+  st.seen[p.s]=Date.now();if(p.review){st.rev=today();addStars(2)}store.set(K("stats"),st);
   $("info").textContent=`ما شاء الله! خلصت ${p.r} مرة`;
-  $("celTitle").textContent="أحسنت يا بطل!";$("celText").textContent=`سمعت ${label(p)} ${p.r} مرة وكسبت نجمة. لو حفظتها دوس "حفظتها" وخد 3 نجوم كمان`;
+  $("celTitle").textContent=`أحسنت يا ${kids.find(k=>k.id===kid).name}!`;$("celText").textContent=`سمعت ${label(p)} ${p.r} مرة وكسبت نجمة. لو حفظتها دوس "حفظتها" وخد 3 نجوم كمان`;
   open("celSheet");confetti();
 }
 player.addEventListener("pause",()=>{if(run&&!player.ended)setBtn("play")});
@@ -427,6 +481,7 @@ $("next").onclick=()=>jump(1);$("prev").onclick=()=>jump(-1);
 function markMem(){
   let fresh=0;for(let a=cur.f;a<=cur.t;a++){if(P(cur.s)[a-1]!=="2")fresh++;setAy(cur.s,a,2)}
   if(fresh){addStars(3);confetti()}
+  st.seen[cur.s]=Date.now();store.set(K("stats"),st);
   const done=pct(cur.s).done;
   toast(done?`ما شاء الله! حفظت سورة ${NAMES[cur.s-1]} كلها`:fresh?"برافو! +3 نجوم":"متعلّمة إنها محفوظة ✓");
   closeAll();
@@ -454,6 +509,61 @@ function showSeg(g){
 }
 function media(){if(!("mediaSession" in navigator))return;const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
   h("play",()=>player.play());h("pause",()=>player.pause());h("nexttrack",()=>jump(1));h("previoustrack",()=>jump(-1))}
+
+/* ---------- kids ---------- */
+const KCOL=["#ff4fa3","#29b6f6","#ffa726","#7ed321","#a259ff","#ff7043"];
+const kcol=i=>KCOL[i%KCOL.length];
+function drawKidBtn(){const i=kids.findIndex(k=>k.id===kid),k=kids[i];
+  $("kidAv").textContent=k.name.trim()[0]||"؟";$("kidAv").style.setProperty("--c",kcol(i));$("kidName").textContent=k.name}
+function drawKids(){
+  $("kidList").innerHTML=kids.map((k,i)=>{const s=store.get("mk.k."+k.id+".stats",{stars:0});
+    return`<div class="kid${k.id===kid?" on":""}"><button data-k="${k.id}" type="button"><span class="av" style="--c:${kcol(i)}">${esc(k.name.trim()[0]||"؟")}</span><span>${esc(k.name)}<small>${s.stars||0} نجمة${k.id===kid?" · بيسمع دلوقتي":""}</small></span></button>${kids.length>1?`<button class="del" data-kdel="${k.id}" type="button" aria-label="مسح">✕</button>`:""}</div>`}).join("");
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("kidBtn").onclick=()=>{drawKids();$("kidInput").value="";open("kidSheet")};
+$("kidList").addEventListener("click",e=>{
+  const d=e.target.closest("[data-kdel]"),b=e.target.closest("[data-k]");
+  if(d){if(d.classList.contains("sure")){const id=d.dataset.kdel;kids=kids.filter(k=>k.id!==id);
+      ["prog","stats","presets","cur"].forEach(n=>{try{localStorage.removeItem("mk.k."+id+"."+n)}catch(e){}});
+      store.set("mk.kids",kids);if(id===kid)switchKid(kids[0].id);else drawKids();toast("اتمسح")}
+    else{d.classList.add("sure");d.textContent="مسح؟";setTimeout(()=>{if(d.isConnected){d.classList.remove("sure");d.textContent="✕"}},2500)}return}
+  if(b){switchKid(b.dataset.k);closeAll()}
+});
+function switchKid(id){if(run)stopAll();kid=id;store.set("mk.kid",kid);loadKid();drawKids();drawHome();
+  toast("أهلاً يا "+kids.find(k=>k.id===kid).name)}
+$("kidAdd").onclick=()=>{const n=$("kidInput").value.trim();if(!n){$("kidInput").focus();return}
+  const id="k"+Date.now().toString(36);kids.push({id,name:n});store.set("mk.kids",kids);switchKid(id);closeAll()};
+$("kidInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("kidAdd").click()});
+
+/* ---------- daily review ---------- */
+function reviewPick(){
+  let best=null;
+  for(let s=1;s<=114;s++){const p=prog[s];if(!p||!p.includes("2"))continue;
+    const seen=st.seen[s]||0;if(!best||seen<best.seen)best={s,seen,f:p.indexOf("2")+1,t:p.lastIndexOf("2")+1}}
+  return best}
+function drawReview(){
+  const r=reviewPick();$("revBox").hidden=!r;if(!r)return;
+  const done=st.rev===today();$("revBox").classList.toggle("done",done);
+  if(done){$("revTitle").textContent="راجعت النهارده ✓";$("revMeta").textContent="برافو! بكره هنراجع سورة تانية";$("revBtn").textContent="تاني";}
+  else{$("revTitle").textContent="مراجعة النهارده: "+NAMES[r.s-1];$("revMeta").textContent=`آيات ${r.f} ← ${r.t} · 3 مرات · +2 نجمة زيادة`;$("revBtn").textContent="راجع"}
+}
+$("revBtn").onclick=()=>{const r=reviewPick();if(r)startWith({s:r.s,f:r.f,t:r.t,r:3,m:"range",review:true})};
+
+/* ---------- sleep timer ---------- */
+let sleepAt=0,sleepT=null,sleepMin=0;
+$("sleeps").innerHTML=[0,10,15,30,45,60].map((m,i)=>`<button class="candy ${COLORS[i%5]}" data-sl="${m}" type="button">${m?m+" دقيقة":"من غير مؤقت"}</button>`).join("");
+function drawSleep(){const left=sleepAt?Math.max(1,Math.ceil((sleepAt-Date.now())/60000)):0;
+  $("sleepLeft").hidden=!left;$("sleepLeft").textContent=left;
+  document.querySelectorAll("[data-sl]").forEach(b=>b.classList.toggle("on",+b.dataset.sl===(sleepAt?sleepMin:0)))}
+$("sleepBtn").onclick=()=>{drawSleep();open("sleepSheet")};
+$("sleeps").addEventListener("click",e=>{const b=e.target.closest("[data-sl]");if(!b)return;
+  sleepMin=+b.dataset.sl;clearInterval(sleepT);sleepAt=sleepMin?Date.now()+sleepMin*60000:0;
+  if(sleepAt)sleepT=setInterval(checkSleep,20000);drawSleep();closeAll();
+  toast(sleepAt?`الصوت هيقف بعد ${sleepMin} دقيقة`:"المؤقت اتلغى")});
+function checkSleep(){if(!sleepAt)return false;drawSleep();
+  if(Date.now()<sleepAt)return false;
+  sleepAt=0;clearInterval(sleepT);player.pause();drawSleep();$("info").textContent="تصبح على خير";toast("تصبح على خير");return true}
+player.addEventListener("timeupdate",checkSleep);
 
 /* ---------- init ---------- */
 setBtn("play");drawHome();
